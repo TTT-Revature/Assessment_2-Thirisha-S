@@ -304,5 +304,58 @@ output
 //   upsertedCount: 0
 // }
 
+db.events.aggregate([{$match: {date: {$lt: ISODate("2026-12-15T00:00:00Z")}}},
+    {$project: {_id: 1,title: 1,rsvps: 1,attended: {$ifNull: ["$attended", []]},attendance_percentage: {
+                $cond: [
+                    {
+                        $gt: [
+                            { $size: "$rsvps" },
+                            0
+                        ]
+                    },
+                    {
+                        $multiply: [
+                            {
+                                $divide: [
+                                    {
+                                        $size: {
+                                            $ifNull: ["$attended", []]
+                                        }
+                                    },
+                                    { $size: "$rsvps" }
+                                ]
+                            },
+                            100
+                        ]
+                    },
+                    0
+                ]
+            },
+
+            not_attended: {
+                $setDifference: [
+                    "$rsvps",
+                    { $ifNull: ["$attended", []] }
+                ]
+            }
+        }
+    }
+
+]);
+// {
+//   _id: 'E3',
+//   title: 'Git Basics',
+//   rsvps: [
+//     'S01',
+//     'S04'
+//   ],
+//   attended: [
+//     'S01'
+//   ],
+//   attendance_percentage: 50,
+//   not_attended: [
+//     'S04'
+//   ]
+// }
 
 

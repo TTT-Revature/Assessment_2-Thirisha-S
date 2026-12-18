@@ -85,6 +85,18 @@ and not exists (
 select 1 from registrations r
         where r.student_id = s.student_id and r.c_id = 'CS301' and r.term = '2026-ODD');
 
+select case when grouping(s.dept) = 1 then 'GRAND TOTAL' else s.dept end as department,
+case when grouping(r.c_id) = 1 then 'SUBTOTAL' else r.c_id end as course,
+count(*) as total_registrations, round(100.0 * sum(
+case when r.grade is not null and r.grade <> 'F' then 1
+else 0 end) / nullif(count(r.grade), 0), 2) as pass_rate_percentage
+from registrations r join students s
+on r.student_id = s.student_id
+group by
+    s.dept,
+    r.c_id
+with rollup;
+
 
 
 
